@@ -45,11 +45,11 @@ pros::Distance Auto_clamp(15);
 
 // Distance between the middles of the left and right wheels of the drive (in inches)
 // (mecanum: plus the distance between the front and back wheels, see the docs: Guide > Drive Types)
-double distance_between_wheels = 10.0;
+double distance_between_wheels = 9.25;
 
 // motor to wheel gear ratio * wheel diameter (in inches) * pi
 // (X-drive: also * 0.707, see the docs: Guide > Drive Types)
-double wheel_distance_in = (36.0 / 48.0) * 3.17 * M_PI;
+double wheel_distance_in = (36.0 / 36.0) * 2.75 * M_PI;
 
 // PID Constants for movement
 // distance_* : Linear PID for straight driving
@@ -68,7 +68,7 @@ bool using_vertical_tracker = true;   // Set to true if a vertical tracking whee
 // Vertical distance from the center of the bot to the horizontal tracking wheel (in inches, positive is when the wheel is behind the center)
 double horizontal_tracker_dist_from_center = 0;
 // Horizontal distance from the center of the bot to the vertical tracking wheel (in inches, positive is when the wheel is to the right of the center)
-double vertical_tracker_dist_from_center = -2.5;
+double vertical_tracker_dist_from_center = 0.8125;
 double horizontal_tracker_diameter = 0; // Diameter of the horizontal tracker wheel (in inches)
 double vertical_tracker_diameter = 2.75; // Diameter of the vertical tracker wheel (in inches)
 
@@ -80,21 +80,21 @@ double vertical_tracker_diameter = 2.75; // Diameter of the vertical tracker whe
 // double front_sensor_offsetY = 6.5;
 // For the X offset, a negative value indicates that the sensor is located on the left side of the robot, while a positive value indicates that it is on the right side.
 
-double front_sensor_offsetX = 0.0;
-double front_sensor_offsetY = 0.0;
-double front_sensor_offsetZ = 0.0;  // Height above the floor, in inches
+double front_sensor_offsetX = 5.25;
+double front_sensor_offsetY = 3.4375;
+double front_sensor_offsetZ = 4;  // Height above the floor, in inches
 
-double left_sensor_offsetX = 0.0;
-double left_sensor_offsetY = 0.0;
-double left_sensor_offsetZ = 0.0;
+double left_sensor_offsetX = -4;
+double left_sensor_offsetY = -2.8125;
+double left_sensor_offsetZ = 4.1875;
 
-double right_sensor_offsetX = 0.0;
-double right_sensor_offsetY = 0.0;
-double right_sensor_offsetZ = 0.0;
+double right_sensor_offsetX = 4;
+double right_sensor_offsetY = -2.8125;
+double right_sensor_offsetZ = 4.1875;
 
-double back_sensor_offsetX = 0.0;
-double back_sensor_offsetY = 0.0;
-double back_sensor_offsetZ = 0.0;
+double back_sensor_offsetX = -4.03125;
+double back_sensor_offsetY = -4.6875;
+double back_sensor_offsetZ = 6.25;
 
 // ============================================================================
 // ADVANCED TUNING (OPTIONAL)
