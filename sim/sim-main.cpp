@@ -59,7 +59,7 @@ struct Options {
   std::string viewer = "sim/viewer.html";
   std::string output;
   rwsim::WorldSetup world;
-  double robot_size = 15;
+  double robot_size = 13;
   bool list = false;
 };
 

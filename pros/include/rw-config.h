@@ -10,6 +10,7 @@ extern pros::Distance Auto_clamp;
 
 // Your autonomous routines (src/rw-autons.cpp). Add each one to the selector in src/rw-user.cpp
 void exampleAuton();
+void translatedSkillsAuton();
 
 // Called from src/main.cpp (src/rw-user.cpp)
 void runPreAutonomous();
