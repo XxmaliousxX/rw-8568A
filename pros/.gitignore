@@ -15,12 +15,3 @@ temp.log
 temp.errors
 *.ini
 .d/
-
-# RW's shared code and the simulator, copied in by rw/sync.sh before every build
-/src/rw/
-/include/rw/
-/sim/
-
-# pros make template
-/template/
-*.zip
