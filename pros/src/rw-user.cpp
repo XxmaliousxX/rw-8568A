@@ -67,10 +67,11 @@ void runPreAutonomous() {
 
   // Optional: MCL uses the distance sensors to keep odometry from drifting while driving.
   // Needs field-centered coordinates, so start each auton with setPose() at the real field position.
-  // startMcl();
+  startMcl();
 
   // Autonomous routines for the selector, in the order they appear on the Brain screen
   addAuton("Tuning Test", exampleAuton);
+  addAuton("RW Skills Copy", translatedSkillsAuton);
   addAuton("Drive Calibration", calibrateDrive);  // For the simulator (see the docs: Simulator > Calibrating)
   startAutonSelector();
 }

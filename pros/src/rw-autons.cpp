@@ -16,6 +16,35 @@ void exampleAuton() {
   driveTo(-60, 3000);
 }
 
+void translatedSkillsAuton() {
+  // LemLib's local (0, 0) start corresponds to (-56, -60) on the field.
+  setPose(-56, -60, 0);
+
+  // Approximate moveToPose with boomerang. RW has no per-motion minSpeed option,
+  // and dlead is not directly equivalent to LemLib's path shaping.
+  boomerang(-31, -48, 1, 90, 0.3, 1000, false);
+  // LemLib maxSpeed=50 is approximately 4.7 V on RW's 12 V output scale.
+  moveToPoint(-29.5, -51, 1, 600, false, 12.0 * 50.0 / 127.0);
+
+  moveToPoint(-63, -49, -1, 1000);
+  turnToAngle(180, 1000);
+  moveToPoint(-63, -68, 1, 1000, false, 12.0 * 50.0 / 127.0);
+  moveToPoint(-62, -55, 1, 1000);
+  boomerang(-31, -51, 1, 90, 0.3, 3000);
+
+  moveToPoint(-64, -49, -1, 1000);
+  turnToAngle(183, 1000);
+  moveToPoint(-63.4, -68, 1, 1000, false, 12.0 * 50.0 / 127.0);
+  moveToPoint(-62, -55, 1, 1000);
+  boomerang(-31, -51.3, 1, 90, 0.3, 3000);
+
+  moveToPoint(-63, -49, -1, 1000);
+  turnToAngle(183, 1000);
+  moveToPoint(-63.7, -68, 1, 1000, false, 12.0 * 50.0 / 127.0);
+  moveToPoint(-62, -55, 1, 1000);
+  boomerang(-31, -51, 1, 90, 0.3, 3000);
+}
+
 
 /*
  * asyncExample
