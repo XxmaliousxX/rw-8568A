@@ -11,6 +11,8 @@
 #endif
 #include "sim-engine.h"
 
+#include <array>
+#include <cmath>
 #include <cctype>
 #include <cstdio>
 #include <cstdlib>
@@ -61,6 +63,10 @@ struct Options {
   rwsim::WorldSetup world;
   double robot_size = 13;
   bool list = false;
+  bool pid_current = false, pid_override = false;
+  std::string pid_test;
+  double pid_target = 0;
+  std::array<double, 9> pid_gains{};
 };
 
 void usage() {
@@ -71,11 +77,15 @@ void usage() {
     "  --time SECONDS         Stop after this long (default 15, use 60 for skills)\n"
     "  --ideal                No wheel slip, IMU error, or sensor noise\n"
     "  --walls                Empty field (no Override goals, loaders, or stacks)\n"
-    "  --size INCHES          Robot size for wall collisions (default 15)\n"
+    "  --size INCHES          Robot size for wall collisions (default 13)\n"
     "  --seed N               Random seed for slip and noise\n"
     "  --profile FILE         Robot profile from fit-profile (default sim/robot-profile.txt if it exists)\n"
     "  --no-profile           Ignore the robot profile and use the default robot\n"
-    "  --out FILE             Where to write the replay\n");
+    "  --out FILE             Where to write the replay\n"
+    "  --pid-current          Print current PID gains as JSON\n"
+    "  --pid-test KIND        Sim-only isolated distance, turn or heading test\n"
+    "  --pid-target N         Target inches (distance/heading) or degrees (turn)\n"
+    "  --pid-gains CSV        Nine gains: distance, turn, heading (P,I,D each)\n");
 }
 
 bool parseStart(const char* text, rwsim::WorldSetup& world) {
@@ -90,7 +100,30 @@ Options parse(int argc, char** argv) {
       if (i + 1 >= argc) { std::fprintf(stderr, "%s needs a value\n", name); std::exit(1); }
       return argv[++i];
     };
-    if (arg == "--list") opt.list = true;
+    if (arg == "--pid-current") opt.pid_current = true;
+    else if (arg == "--pid-test") opt.pid_test = next("--pid-test");
+    else if (arg == "--pid-target") {
+      const char* value = next("--pid-target");
+      char* end = nullptr;
+      opt.pid_target = std::strtod(value, &end);
+      if (end == value || *end || !std::isfinite(opt.pid_target)) {
+        std::fprintf(stderr, "Invalid PID test target\n"); std::exit(1);
+      }
+    } else if (arg == "--pid-gains") {
+      const char* value = next("--pid-gains");
+      for (size_t j = 0; j < opt.pid_gains.size(); ++j) {
+        char* end = nullptr;
+        double gain = std::strtod(value, &end);
+        if (end == value || !std::isfinite(gain) || gain < 0 ||
+            *end != (j + 1 == opt.pid_gains.size() ? '\0' : ',')) {
+          std::fprintf(stderr, "Expected nine finite nonnegative PID gains\n"); std::exit(1);
+        }
+        opt.pid_gains[j] = gain;
+        value = end + (j + 1 != opt.pid_gains.size());
+      }
+      opt.pid_override = true;
+    }
+    else if (arg == "--list") opt.list = true;
     else if (arg == "--start") { if (!parseStart(next("--start"), opt.world)) { std::fprintf(stderr, "--start needs X,Y,HEADING\n"); std::exit(1); } }
     else if (arg == "--time") opt.world.time_limit_s = std::atof(next("--time"));
     else if (arg == "--ideal") opt.world.realistic = false;
@@ -104,6 +137,12 @@ Options parse(int argc, char** argv) {
     else if (arg == "--help" || arg == "-h") { usage(); std::exit(0); }
     else if (!arg.empty() && arg[0] == '-') { std::fprintf(stderr, "Unknown option %s\n", arg.c_str()); usage(); std::exit(1); }
     else opt.auton = arg;
+  }
+  if (!opt.pid_test.empty() &&
+      ((opt.pid_test != "distance" && opt.pid_test != "turn" && opt.pid_test != "heading") ||
+       opt.pid_target == 0 || std::fabs(opt.pid_target) > (opt.pid_test == "turn" ? 180 : 60))) {
+    std::fprintf(stderr, "Invalid PID test: choose distance/heading (up to 60 in) or turn (up to 180 deg), with nonzero target\n");
+    std::exit(1);
   }
   return opt;
 }
@@ -173,6 +212,39 @@ int main(int argc, char** argv) {
   if (hDriveMotor()) {
     rwsim::useStrafeWheel(hDriveMotor()->index(), strafe_ratio);
     drive_type = "H-drive";
+  }
+
+  // Simulator-only gain overrides. Never modify robot source files or normal auton selection.
+  double* gains[] = {&distance_kp, &distance_ki, &distance_kd,
+                     &turn_kp, &turn_ki, &turn_kd,
+                     &heading_correction_kp, &heading_correction_ki, &heading_correction_kd};
+  if (opt.pid_override) {
+    for (size_t i = 0; i < opt.pid_gains.size(); ++i) *gains[i] = opt.pid_gains[i];
+  }
+  if (opt.pid_current) {
+    std::printf("PID_GAINS=[");
+    for (size_t i = 0; i < 9; ++i) std::printf("%s%.17g", i ? "," : "", *gains[i]);
+    std::printf("]\n"); std::fflush(stdout); std::_Exit(0);
+  }
+  if (!opt.pid_test.empty()) {
+    if (opt.use_profile && !from_profile) {
+      std::fprintf(stderr, "PID test requires a readable profile or explicit --no-profile\n");
+      std::_Exit(1);
+    }
+    setPose(opt.world.start_x, opt.world.start_y, opt.world.start_heading_deg);
+    // A heading test starts physically angled away from the desired north-facing heading.
+    if (opt.pid_test == "heading") correct_angle = 0;
+    std::string output = opt.output.empty() ? "sim/out/pid-test.html" : opt.output;
+    rwsim::startRecording("PID " + opt.pid_test, opt.viewer, output);
+    rwsim::setCompetition(true, true);
+    if (opt.pid_test == "turn") {
+      const double target = opt.world.start_heading_deg + opt.pid_target;
+      turnToAngle(target, opt.pid_target > 0 ? clockwise : counterclockwise, 3500);
+    } else {
+      driveTo(opt.pid_target, 4500);
+    }
+    waitMsec(700); // Include coast/braking/heading settling in the score.
+    rwsim::finishRun("auton finished");
   }
 
   if (opt.list || (auton_count == 0 && !opt.auton.empty())) {
