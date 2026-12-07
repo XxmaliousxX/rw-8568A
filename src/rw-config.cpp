@@ -15,28 +15,29 @@ pros::Controller controller_1(pros::E_CONTROLLER_MASTER);
 // Override (2026-27) rule R11 caps drivetrain motors at 55W total, e.g. 4 x 11W, 5 x 11W, or 4 x 11W + 2 x 5.5W.
 // Drive encoder readings come from the FIRST motor in each group, so with mixed motors
 // list an 11W motor first and set wheel_distance_in for that motor's gearing.
-pros::MotorGroup left_chassis({-11, -12, -13}, pros::MotorGearset::blue);
-pros::MotorGroup right_chassis({18, 19, 20}, pros::MotorGearset::blue);
+pros::MotorGroup left_chassis({1, -3}, pros::MotorGearset::blue);
+pros::MotorGroup right_chassis({9, -10 }, pros::MotorGearset::blue);
 // X-drive, mecanum or H-drive: see the docs (Guide > Drive Types) for the motors to make here and
 // the line to add to runPreAutonomous() in src/rw-user.cpp
 
-pros::Imu inertial_sensor(17);
+pros::Imu inertial_sensor(0);
 
 // Tracking wheels (a negative port reverses one). Give them any free ports if you don't use tracking wheels
-pros::Rotation horizontal_tracker(7);
-pros::Rotation vertical_tracker(14);
+pros::Rotation horizontal_tracker(0);
+pros::Rotation vertical_tracker(5);
 
 // Distance reset sensors. Give them any free ports if you don't use distance resets
-pros::Distance front_sensor(3);
-pros::Distance left_sensor(4);
-pros::Distance right_sensor(5);
-pros::Distance back_sensor(6);
+pros::Distance front_sensor(0);
+pros::Distance left_sensor(0);
+pros::Distance right_sensor(0);
+pros::Distance back_sensor(0);
 
 // Your own devices
-pros::adi::Pneumatics claw_piston('A', false);
-pros::MotorGroup lift({1, -10});
-pros::MotorGroup toggle({2, -9});
-pros::Distance Auto_clamp(15);
+pros::Motor claw_motor(7);
+pros::MotorGroup lift({11, -21});
+pros::Motor four_bar(0);
+
+
 
 // ============================================================================
 // USER-CONFIGURABLE PARAMETERS (CHANGE BEFORE USING THIS TEMPLATE)

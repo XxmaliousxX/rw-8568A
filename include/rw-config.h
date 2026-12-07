@@ -7,6 +7,8 @@ extern pros::adi::Pneumatics claw_piston;
 extern pros::MotorGroup lift;
 extern pros::MotorGroup toggle;
 extern pros::Distance Auto_clamp;
+extern pros::Motor four_bar;
+extern pros::Motor claw_motor;
 
 // Your autonomous routines (src/rw-autons.cpp). Add each one to the selector in src/rw-user.cpp
 void exampleAuton();

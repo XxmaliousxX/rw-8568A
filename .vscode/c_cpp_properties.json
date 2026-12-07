@@ -6,7 +6,8 @@
         "${workspaceFolder}/**",
         "${workspaceFolder}/include",
         "${workspaceFolder}/include/rw",
-        "c:\\Users\\admin\\Documents\\rw drive migrated\\include"
+        "c:\\Users\\admin\\Documents\\rw drive migrated\\include",
+        "c:\\Users\\admin\\Documents\\rw drive\\include"
       ],
       "defines": [
         "_DEBUG",
@@ -19,7 +20,7 @@
       "intelliSenseMode": "gcc-arm",
       "browse": {
         "path": [
-          "c:\\Users\\admin\\Documents\\rw drive migrated"
+          "c:\\Users\\admin\\Documents\\rw drive"
         ],
         "limitSymbolsToIncludedHeaders": true,
         "databaseFilename": ""

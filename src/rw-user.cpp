@@ -1,4 +1,5 @@
 #include "rw-config.h"
+#include <cmath>
 
 // Modify autonomous, driver, or pre-auton code below. src/main.cpp calls these.
 
@@ -17,10 +18,25 @@ void runDriver() {
   stopChassis(pros::MotorBrake::coast);
   heading_correction = false;
   lift.set_brake_mode(pros::E_MOTOR_BRAKE_BRAKE);
-  bool claw_on = false;
-  bool toggle_on = false;
+  claw_motor.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
+  four_bar.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
+  bool claw_forward = false;
+  bool four_bar_moving = false;
+  int four_bar_direction = -1;
+  int resistance_ticks = 0;
 
   while (true) {
+    if (controller_1.get_digital(pros::E_CONTROLLER_DIGITAL_A)) {
+      stopChassis(pros::MotorBrake::hold);
+      claw_motor.brake();
+      lift.brake();
+      four_bar.brake();
+      four_bar_moving = false;
+      resistance_ticks = 0;
+      pros::delay(10);
+      continue;
+    }
+
     // default tank drive or replace it with your preferred driver code here:
     driverTank(stick(pros::E_CONTROLLER_ANALOG_LEFT_Y), stick(pros::E_CONTROLLER_ANALOG_RIGHT_Y));
     // Arcade on the left stick:           driverArcade(stick(pros::E_CONTROLLER_ANALOG_LEFT_Y), stick(pros::E_CONTROLLER_ANALOG_LEFT_X));
@@ -29,17 +45,41 @@ void runDriver() {
     //                                                     stick(pros::E_CONTROLLER_ANALOG_RIGHT_X));  (or driverFieldCentric)
     // Tune feel with driver_curve and driver_deadband in src/rw-config.cpp
 
-    if (controller_1.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_L2)) {
-      toggle_on = !toggle_on;
-      toggle.move_voltage(toggle_on ? 12000 : 0);
-    }
 
     if (controller_1.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_L1)) {
-      claw_on = !claw_on;
-      if (claw_on) {
-        claw_piston.retract();
+      claw_forward = !claw_forward;
+      if (claw_forward) {
+        claw_motor.move_voltage(12000); // Move the claw motor forward at full voltage
       } else {
-        claw_piston.extend();
+        claw_motor.move_voltage(-12000); // Move the claw motor backward at full voltage
+      }
+    }
+
+    if (controller_1.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_L2)) {
+      if (four_bar_moving) {
+        four_bar.brake(); // Stop the four-bar motor if its currently moving
+        four_bar_moving = false;
+        resistance_ticks = 0;
+      } else {
+        four_bar_moving = true; // start the four-bar motor if its not moving
+        resistance_ticks = 0;
+        four_bar.move_voltage(four_bar_direction * 12000);
+      }
+    }
+
+    if (four_bar_moving) {
+      const double velocity = four_bar.get_actual_velocity();
+      const int32_t current = four_bar.get_current_draw();
+
+      if (current >= 1800 && velocity >= -5 && velocity <= 5) {
+        resistance_ticks++;
+        if (resistance_ticks >= 15) {
+          four_bar.brake();
+          four_bar_moving = false;
+          four_bar_direction = -four_bar_direction;
+        }
+      } else {
+        resistance_ticks = 0;
       }
     }
 
