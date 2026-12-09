@@ -148,7 +148,7 @@ double distance_reset_corner_margin = 18;
 // longest distance reading it trusts (inches), and how far behind the distance sensor readings are (msec).
 // If the position lags while driving toward or away from a wall, adjust the delay.
 // The selector screen shows how long each MCL update takes; lower the particle count if it's more than a few msec
-int mcl_particles = 200;
+int mcl_particles = 400;
 double mcl_max_range = 60;
 double distance_sensor_delay_msec = 40;
 
