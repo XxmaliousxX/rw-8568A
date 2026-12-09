@@ -16,8 +16,16 @@ double x_pos = 0, y_pos = 0;
 double correct_angle = 0;
 // Field config for distance resets, DO NOT CHANGE
 double field_half_size = 70.25;  // Half field size in inches
-// Colors of the PID graph that turns draw on the Brain screen
+// Colors for motion PID graphs, shown only while the robot is disabled
 const uint32_t graph_background = 0x000000, graph_target = 0x00FF00, graph_trace = 0xFF0000;
+
+void clearPidGraph() {
+  if (!hw::robotEnabled()) hw::screenClear(graph_background);
+}
+
+void drawPidGraphLine(int x1, int y1, int x2, int y2, uint32_t color) {
+  if (!hw::robotEnabled()) hw::screenLine(x1, y1, x2, y2, color);
+}
 
 // Odometry extras: total distance driven (for waitUntilTraveled) and current speeds (for stall exits)
 double odom_traveled_in = 0;
@@ -403,8 +411,8 @@ void turnToAngle(double turn_angle, TurnDirection direction, double time_limit_m
 
   // Draw baseline for visualization
   double draw_amplifier = 230 / fabs(turn_angle);
-  hw::screenClear(graph_background);
-  hw::screenLine(0, fabs(turn_angle) * draw_amplifier, 600, fabs(turn_angle) * draw_amplifier, graph_target);
+  clearPidGraph();
+  drawPidGraphLine(0, fabs(turn_angle) * draw_amplifier, 600, fabs(turn_angle) * draw_amplifier, graph_target);
 
   // PID loop for turning
   double start_time = hw::timeMsec();
@@ -418,7 +426,7 @@ void turnToAngle(double turn_angle, TurnDirection direction, double time_limit_m
       current_heading = getInertialHeading();
       output = pid.update(current_heading); // PID update for heading
       // Draw heading trace
-      hw::screenLine(index * 3, fabs(previous_heading) * draw_amplifier, (index + 1) * 3, fabs(current_heading * draw_amplifier), graph_trace);
+      drawPidGraphLine(index * 3, fabs(previous_heading) * draw_amplifier, (index + 1) * 3, fabs(current_heading * draw_amplifier), graph_trace);
       index++;
       previous_heading = current_heading;
       // Clamp output
@@ -433,7 +441,7 @@ void turnToAngle(double turn_angle, TurnDirection direction, double time_limit_m
     while (getInertialHeading() > turn_angle && motionActive(start_time, time_limit_msec)) {
       current_heading = getInertialHeading();
       output = pid.update(current_heading);
-      hw::screenLine(index * 3, fabs(previous_heading) * draw_amplifier, (index + 1) * 3, fabs(current_heading * draw_amplifier), graph_trace);
+      drawPidGraphLine(index * 3, fabs(previous_heading) * draw_amplifier, (index + 1) * 3, fabs(current_heading * draw_amplifier), graph_trace);
       index++;
       previous_heading = current_heading;
       if(output < min_output) output = min_output;
@@ -447,7 +455,7 @@ void turnToAngle(double turn_angle, TurnDirection direction, double time_limit_m
     while (!pid.targetArrived() && motionActive(start_time, time_limit_msec)) {
       current_heading = getInertialHeading();
       output = pid.update(current_heading);
-      hw::screenLine(index * 3, fabs(previous_heading) * draw_amplifier, (index + 1) * 3, fabs(current_heading * draw_amplifier), graph_trace);
+      drawPidGraphLine(index * 3, fabs(previous_heading) * draw_amplifier, (index + 1) * 3, fabs(current_heading * draw_amplifier), graph_trace);
       index++;
       previous_heading = current_heading;
       if(output > max_output) output = max_output;
@@ -786,8 +794,8 @@ void swing(double swing_angle, double drive_direction, double time_limit_msec, b
 
   // Draw the baseline for visualization
   double draw_amplifier = 230 / fabs(swing_angle);
-  hw::screenClear(graph_background);
-  hw::screenLine(0, fabs(swing_angle) * draw_amplifier, 600, fabs(swing_angle) * draw_amplifier, graph_target);
+  clearPidGraph();
+  drawPidGraphLine(0, fabs(swing_angle) * draw_amplifier, 600, fabs(swing_angle) * draw_amplifier, graph_target);
 
   // Start the PID loop
   double start_time = hw::timeMsec();
@@ -816,7 +824,7 @@ void swing(double swing_angle, double drive_direction, double time_limit_msec, b
       output = pid.update(current_heading);
 
       // Draw heading trace
-      hw::screenLine(
+      drawPidGraphLine(
           index * 3, fabs(previous_heading) * draw_amplifier, 
           (index + 1) * 3, fabs(current_heading * draw_amplifier), graph_trace);
       index++;
@@ -838,7 +846,7 @@ void swing(double swing_angle, double drive_direction, double time_limit_msec, b
       output = pid.update(current_heading);
 
       // Draw heading trace
-      hw::screenLine(
+      drawPidGraphLine(
           index * 3, fabs(previous_heading) * draw_amplifier, 
           (index + 1) * 3, fabs(current_heading * draw_amplifier), graph_trace);
       index++;
@@ -860,7 +868,7 @@ void swing(double swing_angle, double drive_direction, double time_limit_msec, b
       output = pid.update(current_heading);
 
       // Draw heading trace
-      hw::screenLine(
+      drawPidGraphLine(
           index * 3, fabs(previous_heading) * draw_amplifier, 
           (index + 1) * 3, fabs(current_heading * draw_amplifier), graph_trace);
       index++;
@@ -882,7 +890,7 @@ void swing(double swing_angle, double drive_direction, double time_limit_msec, b
       output = pid.update(current_heading);
 
       // Draw heading trace
-      hw::screenLine(
+      drawPidGraphLine(
           index * 3, fabs(previous_heading) * draw_amplifier, 
           (index + 1) * 3, fabs(current_heading * draw_amplifier), graph_trace);
       index++;
@@ -905,7 +913,7 @@ void swing(double swing_angle, double drive_direction, double time_limit_msec, b
     output = pid.update(current_heading);
 
     // Draw heading trace
-    hw::screenLine(
+    drawPidGraphLine(
         index * 3, fabs(previous_heading) * draw_amplifier, 
         (index + 1) * 3, fabs(current_heading * draw_amplifier), graph_trace);
     index++;
@@ -1124,8 +1132,8 @@ void turnToPoint(double x, double y, int direction, double time_limit_msec) {
 
   // Draw the baseline for visualization
   double draw_amplifier = 230 / fabs(turn_angle);
-  hw::screenClear(graph_background);
-  hw::screenLine(0, fabs(turn_angle) * draw_amplifier, 
+  clearPidGraph();
+  drawPidGraphLine(0, fabs(turn_angle) * draw_amplifier,
                         600, fabs(turn_angle) * draw_amplifier, graph_target);
 
   // Start the PID loop
@@ -1141,7 +1149,7 @@ void turnToPoint(double x, double y, int direction, double time_limit_msec) {
     output = pid.update(current_heading);
 
     // Draw heading trace
-    hw::screenLine(
+    drawPidGraphLine(
         index * 3, fabs(previous_heading) * draw_amplifier, 
         (index + 1) * 3, fabs(current_heading * draw_amplifier), graph_trace);
     index++;

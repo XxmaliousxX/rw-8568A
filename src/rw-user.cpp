@@ -24,9 +24,6 @@ void runDriver() {
   claw_motor.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
   four_bar.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
   bool claw_forward = false;
-  bool four_bar_moving = false;
-  int four_bar_direction = 1;
-  uint32_t four_bar_move_start = 0;
 
   while (true) {
     if (controller_1.get_digital(pros::E_CONTROLLER_DIGITAL_A)) {
@@ -34,7 +31,6 @@ void runDriver() {
       claw_motor.brake();
       lift.brake();
       four_bar.brake();
-      four_bar_moving = false;
       pros::delay(10);
       continue;
     }
@@ -57,22 +53,12 @@ void runDriver() {
       }
     }
 
-    if (controller_1.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_L2)) {
-      if (four_bar_moving) {
-        four_bar.brake(); // Stop the four-bar motor if its currently moving
-        four_bar_moving = false;
-        four_bar_direction = -four_bar_direction;
-      } else {
-        four_bar_moving = true; // start the four-bar motor if its not moving
-        four_bar_move_start = pros::millis();
-        four_bar.move_voltage(four_bar_direction * 12000);
-      }
-    }
-
-    if (four_bar_moving && pros::millis() - four_bar_move_start >= 3000) {
+    bool raise_four_bar = controller_1.get_digital(pros::E_CONTROLLER_DIGITAL_L2);
+    bool lower_four_bar = controller_1.get_digital(pros::E_CONTROLLER_DIGITAL_UP);
+    if (raise_four_bar != lower_four_bar) {
+      four_bar.move_voltage(raise_four_bar ? 12000 : -12000);
+    } else {
       four_bar.brake();
-      four_bar_moving = false;
-      four_bar_direction = -four_bar_direction;
     }
 
     if (controller_1.get_digital(pros::E_CONTROLLER_DIGITAL_R1)) {
@@ -99,7 +85,7 @@ void runPreAutonomous() {
 
   // Optional: MCL uses the distance sensors to keep odometry from drifting while driving.
   // Needs field-centered coordinates, so start each auton with setPose() at the real field position.
-  //startMcl();
+  startMcl();
 
   // Autonomous routines for the selector, in the order they appear on the Brain screen
   addAuton("Tuning Test", exampleAuton);

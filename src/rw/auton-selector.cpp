@@ -94,9 +94,7 @@ void drawSelector() {
 
 /*
  * autonSelectorThread
- * Handles Brain screen taps and controller arrows until autonomous starts.
- * The controller arrows only work while the robot is disabled, so they never
- * clash with driver controls.
+ * Keeps the selector and odometry status visible. Input only works while disabled.
  */
 void autonSelectorThread() {
   bool was_touching = false, was_left = false, was_right = false;
@@ -107,7 +105,7 @@ void autonSelectorThread() {
     // Tap a button on the Brain screen
     int x = 0, y = 0;
     bool touching = hw::screenTouch(x, y);
-    if (touching && !was_touching) {
+    if (!hw::robotEnabled() && touching && !was_touching) {
       for (int i = 0; i < auton_count; i++) {
         if (x >= buttonX(i) && x <= buttonX(i) + button_width && y >= buttonY(i) && y <= buttonY(i) + button_height) {
           selected_auton = i;
@@ -167,11 +165,9 @@ void startAutonSelector() {
 
 /*
  * runSelectedAuton
- * Stops the selector and runs the chosen routine. Call it from runAutonomous().
+ * Runs the chosen routine while leaving the selector and telemetry visible.
  */
 void runSelectedAuton() {
-  selector_running = false;
-  hw::screenClear(black);
   if (auton_count > 0) {
     auton_routines[selected_auton]();
   }
