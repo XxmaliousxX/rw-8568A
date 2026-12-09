@@ -4,6 +4,9 @@
 // Modify autonomous, driver, or pre-auton code below. src/main.cpp calls these.
 
 void runAutonomous() {
+  four_bar.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
+  four_bar.brake();
+
   // Runs the routine picked on the Brain screen (or with the controller arrows while disabled).
   // Add routines to the list in runPreAutonomous() below.
   runSelectedAuton();
@@ -22,8 +25,8 @@ void runDriver() {
   four_bar.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
   bool claw_forward = false;
   bool four_bar_moving = false;
-  int four_bar_direction = -1;
-  int resistance_ticks = 0;
+  int four_bar_direction = 1;
+  uint32_t four_bar_move_start = 0;
 
   while (true) {
     if (controller_1.get_digital(pros::E_CONTROLLER_DIGITAL_A)) {
@@ -32,7 +35,6 @@ void runDriver() {
       lift.brake();
       four_bar.brake();
       four_bar_moving = false;
-      resistance_ticks = 0;
       pros::delay(10);
       continue;
     }
@@ -59,28 +61,18 @@ void runDriver() {
       if (four_bar_moving) {
         four_bar.brake(); // Stop the four-bar motor if its currently moving
         four_bar_moving = false;
-        resistance_ticks = 0;
+        four_bar_direction = -four_bar_direction;
       } else {
         four_bar_moving = true; // start the four-bar motor if its not moving
-        resistance_ticks = 0;
+        four_bar_move_start = pros::millis();
         four_bar.move_voltage(four_bar_direction * 12000);
       }
     }
 
-    if (four_bar_moving) {
-      const double velocity = four_bar.get_actual_velocity();
-      const int32_t current = four_bar.get_current_draw();
-
-      if (current >= 1800 && velocity >= -5 && velocity <= 5) {
-        resistance_ticks++;
-        if (resistance_ticks >= 15) {
-          four_bar.brake();
-          four_bar_moving = false;
-          four_bar_direction = -four_bar_direction;
-        }
-      } else {
-        resistance_ticks = 0;
-      }
+    if (four_bar_moving && pros::millis() - four_bar_move_start >= 3000) {
+      four_bar.brake();
+      four_bar_moving = false;
+      four_bar_direction = -four_bar_direction;
     }
 
     if (controller_1.get_digital(pros::E_CONTROLLER_DIGITAL_R1)) {
@@ -107,10 +99,12 @@ void runPreAutonomous() {
 
   // Optional: MCL uses the distance sensors to keep odometry from drifting while driving.
   // Needs field-centered coordinates, so start each auton with setPose() at the real field position.
-  startMcl();
+  //startMcl();
 
   // Autonomous routines for the selector, in the order they appear on the Brain screen
   addAuton("Tuning Test", exampleAuton);
+  addAuton("Move 24 Inches", move24);
+  addAuton("Turn 90 Degrees", turn90);
   addAuton("RW Skills Copy", translatedSkillsAuton);
   addAuton("Drive Calibration", calibrateDrive);  // For the simulator (see the docs: Simulator > Calibrating)
   startAutonSelector();

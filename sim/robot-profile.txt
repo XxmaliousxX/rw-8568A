@@ -1,0 +1,12 @@
+# RW-Template simulator robot profile: fitted from /mnt/c/Users/admin/Documents/rw drive/rw_drive_log.csv
+# The simulator uses this automatically. Delete it to go back to the default robot.
+kS = 0.0000
+kV = 0.17509
+kA = 0.02647
+max_accel = 617.1
+traction_accel = 350.0
+brake_decel = 521.8
+coast_decel = 36.2
+tread_slip = 0.9850
+turn_scrub = 0.9363
+lateral_skid = 0.0120

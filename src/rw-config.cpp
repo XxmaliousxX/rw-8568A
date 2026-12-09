@@ -15,27 +15,27 @@ pros::Controller controller_1(pros::E_CONTROLLER_MASTER);
 // Override (2026-27) rule R11 caps drivetrain motors at 55W total, e.g. 4 x 11W, 5 x 11W, or 4 x 11W + 2 x 5.5W.
 // Drive encoder readings come from the FIRST motor in each group, so with mixed motors
 // list an 11W motor first and set wheel_distance_in for that motor's gearing.
-pros::MotorGroup left_chassis({1, -3}, pros::MotorGearset::blue);
-pros::MotorGroup right_chassis({9, -10 }, pros::MotorGearset::blue);
+pros::MotorGroup left_chassis({1,-2, -3}, pros::MotorGearset::blue);
+pros::MotorGroup right_chassis({9, -10,8}, pros::MotorGearset::blue);
 // X-drive, mecanum or H-drive: see the docs (Guide > Drive Types) for the motors to make here and
 // the line to add to runPreAutonomous() in src/rw-user.cpp
 
-pros::Imu inertial_sensor(0);
+pros::Imu inertial_sensor(17);
 
 // Tracking wheels (a negative port reverses one). Give them any free ports if you don't use tracking wheels
 pros::Rotation horizontal_tracker(0);
-pros::Rotation vertical_tracker(5);
+pros::Rotation vertical_tracker(20);
 
 // Distance reset sensors. Give them any free ports if you don't use distance resets
-pros::Distance front_sensor(0);
-pros::Distance left_sensor(0);
-pros::Distance right_sensor(0);
-pros::Distance back_sensor(0);
+pros::Distance front_sensor(19);
+pros::Distance left_sensor(13);
+pros::Distance right_sensor(18);
+pros::Distance back_sensor(12);
 
 // Your own devices
-pros::Motor claw_motor(7);
-pros::MotorGroup lift({11, -21});
-pros::Motor four_bar(0);
+pros::Motor claw_motor(-7);
+pros::MotorGroup lift({11, -5});
+pros::Motor four_bar(21);
 
 
 
@@ -55,9 +55,9 @@ double wheel_distance_in = (36.0 / 36.0) * 2.75 * M_PI;
 // distance_* : Linear PID for straight driving
 // turn_*     : PID for turning in place
 // heading_correction_* : PID for heading correction during linear movement
-double distance_kp = 1.2, distance_ki = 0, distance_kd = 10;
-double turn_kp = 0.35, turn_ki = 0, turn_kd = 3;
-double heading_correction_kp = 0.6, heading_correction_ki = 0, heading_correction_kd = 4;
+double distance_kp = 1.46582878, distance_ki = 0, distance_kd = 9.21314838;
+double turn_kp = 0.59286662, turn_ki = 0, turn_kd = 4.18923604;
+double heading_correction_kp = 2.20239642, heading_correction_ki = 0, heading_correction_kd = 2.73429584; 
 
 // Enable or disable the use of tracking wheels
 bool using_horizontal_tracker = false;  // Set to true if a horizontal tracking wheel is installed and used for odometry

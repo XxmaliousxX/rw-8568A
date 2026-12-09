@@ -505,7 +505,7 @@ void driveTo(double distance_in, double time_limit_msec, bool exit, double max_o
   // Configure PID controllers
   pid_distance.setTarget(distance_in);
   pid_distance.setIntegralMax(3);  
-  pid_distance.setSmallBigErrorTolerance(threshold, threshold * 3);
+  pid_distance.setSmallBigErrorTolerance(threshold, threshold*3);
   pid_distance.setSmallBigErrorDuration(50, 250);
   pid_distance.setDerivativeTolerance(5);
 

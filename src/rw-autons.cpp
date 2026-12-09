@@ -16,6 +16,16 @@ void exampleAuton() {
   driveTo(-60, 3000);
 }
 
+void move24(){
+  setPose(0, 0, 0);
+  driveTo(24, 3000);  
+}
+
+void turn90(){
+  setPose(0, 0, 0);
+  turnToAngle(90, 2000);
+}
+
 void translatedSkillsAuton() {
   // LemLib's local (0, 0) start corresponds to (-56, -60) on the field.
   setPose(-56, -60, 0);

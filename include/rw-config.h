@@ -18,3 +18,6 @@ void translatedSkillsAuton();
 void runPreAutonomous();
 void runAutonomous();
 void runDriver();
+
+void move24();
+void turn90();
