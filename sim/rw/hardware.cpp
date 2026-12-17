@@ -235,6 +235,15 @@ bool distanceInstalled(DistanceSensor sensor) { return distanceSensor(sensor).is
 bool distanceDetected(DistanceSensor sensor) { return seesObject(distanceSensor(sensor).get()); }
 double distanceInches(DistanceSensor sensor) { return distanceSensor(sensor).get() / 25.4; }
 
+bool frontPairDistanceInches(double& front_right, double& front_left) {
+  int32_t right_mm = front_sensor.get();
+  int32_t left_mm = front_left_sensor.get();
+  if (!seesObject(right_mm) || !seesObject(left_mm)) return false;
+  front_right = right_mm / 25.4;
+  front_left = left_mm / 25.4;
+  return true;
+}
+
 // PROS doesn't say when a distance reading is new, so this always changes. MCL still skips a reading
 // that's exactly the same as the last one, which is what a sensor that hasn't updated gives
 uint32_t distanceTimestamp(DistanceSensor sensor) {
