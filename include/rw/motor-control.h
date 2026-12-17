@@ -31,6 +31,7 @@ extern double vertical_tracker_dist_from_center;
 extern double horizontal_tracker_diameter;
 extern double vertical_tracker_diameter;
 extern double front_sensor_offsetX, front_sensor_offsetY;
+extern double front_left_sensor_offsetX, front_left_sensor_offsetY;
 extern double front_sensor_offsetZ;
 extern double left_sensor_offsetX, left_sensor_offsetY;
 extern double left_sensor_offsetZ;
@@ -118,6 +119,8 @@ void startMcl();
 // resetPositionWithSensor() takes a VEXcode or PROS distance sensor, so it's declared with stopChassis()
 bool resetPositionWithReading(double raw_reading_in, double s_x, double s_y, double sensor_angle_offset, double field_half_size);
 bool resetPositionFront();
+// Corrects the front wall's position axis and heading using the front sensor pair.
+bool resetPositionAndHeadingFront();
 bool resetPositionBack();
 bool resetPositionLeft();
 bool resetPositionRight();

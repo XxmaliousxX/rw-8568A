@@ -1631,6 +1631,71 @@ bool resetPositionFront() {
   return resetPositionFrom(hw::front_distance, front_sensor_offsetX, front_sensor_offsetY, 0.0);
 }
 
+/*
+ * resetPositionAndHeadingFront
+ * Uses the front-right and front-left sensors to correct the front wall's position axis and heading.
+ * The current heading selects which field wall the front sensors face. Returns false if either
+ * reading is invalid or the configured sensor spacing is unusable.
+ */
+bool resetPositionAndHeadingFront() {
+  double front_right_reading = 0, front_left_reading = 0;
+  if (!hw::frontPairDistanceInches(front_right_reading, front_left_reading)) return false;
+
+  front_right_reading *= distance_sensor_scale;
+  front_left_reading *= distance_sensor_scale;
+  if (!std::isfinite(front_right_reading) || !std::isfinite(front_left_reading) ||
+      front_right_reading <= 0 || front_right_reading > 78 ||
+      front_left_reading <= 0 || front_left_reading > 78) {
+    return false;
+  }
+
+  double sensor_spacing = front_sensor_offsetX - front_left_sensor_offsetX;
+  double sensor_forward_delta = front_sensor_offsetY - front_left_sensor_offsetY;
+  if (!std::isfinite(sensor_spacing) || !std::isfinite(sensor_forward_delta) || sensor_spacing <= 0) {
+    return false;
+  }
+
+  double current_heading = fmod(getInertialHeading(), 360.0);
+  if (current_heading < 0) current_heading += 360.0;
+
+  bool resetting_x = false;
+  double wall_sign = 1.0;
+  double expected_heading = 0.0;
+  if (current_heading >= 315.0 || current_heading <= 45.0) {
+    expected_heading = 0.0;
+  } else if (current_heading <= 135.0) {
+    resetting_x = true;
+    expected_heading = 90.0;
+  } else if (current_heading <= 225.0) {
+    wall_sign = -1.0;
+    expected_heading = 180.0;
+  } else {
+    resetting_x = true;
+    wall_sign = -1.0;
+    expected_heading = 270.0;
+  }
+
+  double heading_error = atan2(front_right_reading - front_left_reading + sensor_forward_delta,
+                               sensor_spacing);
+  if (!std::isfinite(heading_error) || fabs(heading_error) * 180.0 / M_PI > distance_reset_max_angle) {
+    return false;
+  }
+
+  double average_reading = (front_right_reading + front_left_reading) / 2.0;
+  double average_x_offset = (front_sensor_offsetX + front_left_sensor_offsetX) / 2.0;
+  double average_y_offset = (front_sensor_offsetY + front_left_sensor_offsetY) / 2.0;
+  double corrected_distance = average_reading * cos(heading_error) -
+                              average_x_offset * sin(heading_error) +
+                              average_y_offset * cos(heading_error);
+  double corrected_position = wall_sign * (field_half_size - corrected_distance);
+  double corrected_heading = fmod(expected_heading + heading_error * 180.0 / M_PI + 360.0, 360.0);
+
+  setPose(resetting_x ? corrected_position : x_pos,
+          resetting_x ? y_pos : corrected_position,
+          corrected_heading);
+  return true;
+}
+
 bool resetPositionBack() {
   return resetPositionFrom(hw::back_distance, back_sensor_offsetX, back_sensor_offsetY, 180.0);
 }

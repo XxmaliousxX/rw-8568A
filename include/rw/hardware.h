@@ -48,6 +48,7 @@ enum DistanceSensor { front_distance, right_distance, back_distance, left_distan
 bool distanceInstalled(DistanceSensor sensor);
 bool distanceDetected(DistanceSensor sensor);       // false when the sensor sees nothing
 double distanceInches(DistanceSensor sensor);
+bool frontPairDistanceInches(double& front_right, double& front_left);
 uint32_t distanceTimestamp(DistanceSensor sensor);  // changes when the sensor has a new reading
 
 // --- Time, threads and competition ---

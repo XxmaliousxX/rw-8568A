@@ -14,6 +14,7 @@ extern pros::Imu inertial_sensor;
 extern pros::Rotation horizontal_tracker;
 extern pros::Rotation vertical_tracker;
 extern pros::Distance front_sensor;
+extern pros::Distance front_left_sensor;
 extern pros::Distance left_sensor;
 extern pros::Distance right_sensor;
 extern pros::Distance back_sensor;

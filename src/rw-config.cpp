@@ -16,7 +16,7 @@ pros::Controller controller_1(pros::E_CONTROLLER_MASTER);
 // Drive encoder readings come from the FIRST motor in each group, so with mixed motors
 // list an 11W motor first and set wheel_distance_in for that motor's gearing.
 pros::MotorGroup left_chassis({1,-2, -3}, pros::MotorGearset::blue);
-pros::MotorGroup right_chassis({9, -10,8}, pros::MotorGearset::blue);
+pros::MotorGroup right_chassis({9, -10}, pros::MotorGearset::blue);
 // X-drive, mecanum or H-drive: see the docs (Guide > Drive Types) for the motors to make here and
 // the line to add to runPreAutonomous() in src/rw-user.cpp
 
@@ -27,16 +27,17 @@ pros::Rotation horizontal_tracker(0);
 pros::Rotation vertical_tracker(20);
 
 // Distance reset sensors. Give them any free ports if you don't use distance resets
-pros::Distance front_sensor(19);
+pros::Distance front_sensor(16);
 pros::Distance left_sensor(13);
 pros::Distance right_sensor(18);
-pros::Distance back_sensor(12);
+pros::Distance back_sensor(11);
+pros::Distance front_left_sensor(15);
 
 // Your own devices
 pros::Motor claw_motor(-7);
-pros::MotorGroup lift({11, -5});
+pros::MotorGroup lift({12, -19});
 pros::Motor four_bar(21);
-
+pros::MotorGroup claw_spinny({4,-6});
 
 
 // ============================================================================
@@ -55,9 +56,9 @@ double wheel_distance_in = (36.0 / 36.0) * 2.75 * M_PI;
 // distance_* : Linear PID for straight driving
 // turn_*     : PID for turning in place
 // heading_correction_* : PID for heading correction during linear movement
-double distance_kp = 1.46582878, distance_ki = 0, distance_kd = 9.21314838;
+double distance_kp = 1.16582878, distance_ki = 0, distance_kd = 9.21314838; //9
 double turn_kp = 0.59286662, turn_ki = 0, turn_kd = 4.18923604;
-double heading_correction_kp = 2.20239642, heading_correction_ki = 0, heading_correction_kd = 2.73429584; 
+double heading_correction_kp = 0.5, heading_correction_ki = 0, heading_correction_kd = 2.73429584; 
 
 // Enable or disable the use of tracking wheels
 bool using_horizontal_tracker = false;  // Set to true if a horizontal tracking wheel is installed and used for odometry
@@ -84,6 +85,10 @@ double front_sensor_offsetX = 5.25;
 double front_sensor_offsetY = 3.4375;
 double front_sensor_offsetZ = 4;  // Height above the floor, in inches
 
+double front_left_sensor_offsetX = -5.25;
+double front_left_sensor_offsetY = 3.4375;
+double front_left_sensor_offsetZ = 4;  // Height above the floor, in inches
+
 double left_sensor_offsetX = -4;
 double left_sensor_offsetY = -2.8125;
 double left_sensor_offsetZ = 4.1875;
@@ -96,6 +101,7 @@ double back_sensor_offsetX = -4.03125;
 double back_sensor_offsetY = -4.6875;
 double back_sensor_offsetZ = 6.25;
 
+
 // ============================================================================
 // ADVANCED TUNING (OPTIONAL)
 // ============================================================================
@@ -106,7 +112,7 @@ bool heading_correction = true; // Use heading correction when the bot is statio
 bool dir_change_start = true;   // Less accel/decel due to expecting direction change at start of movement
 bool dir_change_end = true;     // Less accel/decel due to expecting direction change at end of movement
 
-double min_output = 10; // Minimum output voltage to motors while chaining movements
+double min_output = 7; // Minimum output voltage to motors while chaining movements
 
 // Maximum allowed change in voltage output per 10 msec during movement
 double max_slew_accel_fwd = 18;
@@ -166,7 +172,7 @@ double drive_kV = 0;
 double drive_kA = 0;
 double drive_motor_rpm = 600;          // Drive motor cartridge: 600 (blue), 200 (green), 100 (red)
 double profile_max_speed = 0;          // Top speed (in/s, 0 = 80% of the drive's top speed)
-double profile_max_accel = 100;        // Speed up / slow down rate (in/s^2): lower if the wheels slip
+double profile_max_accel = 30;        // Speed up / slow down rate (in/s^2): lower if the wheels slip
 double profile_turn_speed = 360;       // turnProfiled top speed (degrees/s)
 double profile_turn_accel = 1200;      // turnProfiled acceleration (degrees/s^2)
 double path_lookahead = 12;            // Pure pursuit lookahead (inches): bigger = smoother, smaller = tighter

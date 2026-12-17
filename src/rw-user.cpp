@@ -1,7 +1,9 @@
+#include "pros/abstract_motor.hpp"
 #include "rw-config.h"
 #include <cmath>
 
 // Modify autonomous, driver, or pre-auton code below. src/main.cpp calls these.
+
 
 void runAutonomous() {
   four_bar.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
@@ -20,10 +22,10 @@ double stick(pros::controller_analog_e_t axis) {
 void runDriver() {
   stopChassis(pros::MotorBrake::coast);
   heading_correction = false;
-  lift.set_brake_mode(pros::E_MOTOR_BRAKE_BRAKE);
+  lift.set_brake_mode_all(pros::E_MOTOR_BRAKE_BRAKE);
   claw_motor.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
   four_bar.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
-  bool claw_forward = false;
+  bool claw_open = false;
 
   while (true) {
     if (controller_1.get_digital(pros::E_CONTROLLER_DIGITAL_A)) {
@@ -45,19 +47,33 @@ void runDriver() {
 
 
     if (controller_1.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_L1)) {
-      claw_forward = !claw_forward;
-      if (claw_forward) {
-        claw_motor.move_voltage(12000); // Move the claw motor forward at full voltage
+      claw_open = !claw_open;
+      if (claw_open) {
+        claw_motor.move_absolute(-70, 200); // Move the claw motor to position 50
+        claw_spinny.move_voltage(12000); // Spin the claw motor at full speed
       } else {
-        claw_motor.move_voltage(-12000); // Move the claw motor backward at full voltage
+        claw_motor.move_absolute(50, 100); // Move the claw motor to position 0
       }
+    }
+
+    if (controller_1.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_X)){
+      claw_motor.move(10);
+    }
+
+    if (controller_1.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_B)){
+      claw_motor.move(-10);
     }
 
     bool raise_four_bar = controller_1.get_digital(pros::E_CONTROLLER_DIGITAL_L2);
     bool lower_four_bar = controller_1.get_digital(pros::E_CONTROLLER_DIGITAL_UP);
+
+    static int lift_speed = 0;
+    static int lift_x = 0;
+
     if (raise_four_bar != lower_four_bar) {
       four_bar.move_voltage(raise_four_bar ? 12000 : -12000);
     } else {
+      // four_bar.set_brake_mode(pros::MotorBrake::coast);
       four_bar.brake();
     }
 
@@ -76,6 +92,8 @@ void runDriver() {
 void runPreAutonomous() {
   // Calibrate the inertial sensor and wait for it (about 2 seconds)
   inertial_sensor.reset(true);
+  claw_motor.set_brake_mode(pros::MotorBrake::hold);
+  lift.set_brake_mode_all(pros::MotorBrake::hold);
 
   // X-drive or mecanum: useHolonomicDrive(left_front, right_front, left_back, right_back);
   // H-drive: useHDrive(strafe_motor);   (see the docs: Guide > Drive Types)
@@ -88,10 +106,12 @@ void runPreAutonomous() {
   startMcl();
 
   // Autonomous routines for the selector, in the order they appear on the Brain screen
-  addAuton("Tuning Test", exampleAuton);
-  addAuton("Move 24 Inches", move24);
-  addAuton("Turn 90 Degrees", turn90);
-  addAuton("RW Skills Copy", translatedSkillsAuton);
-  addAuton("Drive Calibration", calibrateDrive);  // For the simulator (see the docs: Simulator > Calibrating)
+  addAuton("Left Auton", leftAuton);
+  addAuton("Right Auton",rightAuton);
+  //addAuton("Tuning Test", exampleAuton);
+  //addAuton("Move 24 Inches", move24);
+  //addAuton("Turn 90 Degrees", turn90);
+  //addAuton("RW Skills Copy", translatedSkillsAuton);
+  //addAuton("Drive Calibration", calibrateDrive);  // For the simulator (see the docs: Simulator > Calibrating)
   startAutonSelector();
 }
