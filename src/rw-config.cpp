@@ -20,24 +20,25 @@ pros::MotorGroup right_chassis({9, -10}, pros::MotorGearset::blue);
 // X-drive, mecanum or H-drive: see the docs (Guide > Drive Types) for the motors to make here and
 // the line to add to runPreAutonomous() in src/rw-user.cpp
 
-pros::Imu inertial_sensor(17);
+pros::Imu inertial_sensor(5);
 
 // Tracking wheels (a negative port reverses one). Give them any free ports if you don't use tracking wheels
 pros::Rotation horizontal_tracker(0);
 pros::Rotation vertical_tracker(20);
 
 // Distance reset sensors. Give them any free ports if you don't use distance resets
-pros::Distance front_sensor(16);
-pros::Distance left_sensor(13);
+pros::Distance front_sensor(8);
+pros::Distance left_sensor(3);
 pros::Distance right_sensor(18);
 pros::Distance back_sensor(11);
-pros::Distance front_left_sensor(15);
+pros::Distance front_left_sensor(4);
+pros::Distance claw_sensor(4);
 
 // Your own devices
 pros::Motor claw_motor(-7);
 pros::MotorGroup lift({12, -19});
 pros::Motor four_bar(21);
-pros::MotorGroup claw_spinny({4,-6});
+
 
 
 // ============================================================================

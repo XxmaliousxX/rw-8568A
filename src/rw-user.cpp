@@ -1,6 +1,8 @@
 #include "pros/abstract_motor.hpp"
+#include "pros/rtos.hpp"
 #include "rw-config.h"
 #include <cmath>
+#include <cstdint>
 
 // Modify autonomous, driver, or pre-auton code below. src/main.cpp calls these.
 
@@ -26,10 +28,22 @@ void runDriver() {
   claw_motor.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
   four_bar.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
   bool claw_open = false;
+  bool claw_motion_active = false;
+  bool claw_stall_detection = false;
+  bool claw_stall_timer_active = false;
+  bool cascade_hold_active = false;
+  std::uint32_t claw_move_started = 0;
+  std::uint32_t claw_stall_started = 0;
+  const std::uint32_t claw_startup_ms = 200;
+  const std::uint32_t claw_stall_ms = 100;
+  const std::uint32_t claw_timeout_ms = 1500;
+  const double claw_stall_velocity_rpm = 5;
 
   while (true) {
     if (controller_1.get_digital(pros::E_CONTROLLER_DIGITAL_A)) {
       stopChassis(pros::MotorBrake::hold);
+      claw_motion_active = false;
+      cascade_hold_active = false;
       claw_motor.brake();
       lift.brake();
       four_bar.brake();
@@ -48,20 +62,25 @@ void runDriver() {
 
     if (controller_1.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_L1)) {
       claw_open = !claw_open;
-      if (claw_open) {
-        claw_motor.move_absolute(-70, 200); // Move the claw motor to position 50
-        claw_spinny.move_voltage(12000); // Spin the claw motor at full speed
-      } else {
-        claw_motor.move_absolute(50, 100); // Move the claw motor to position 0
-      }
+      claw_motor.move_velocity(claw_open ? -200 : 200);
+      claw_move_started = pros::millis();
+      claw_motion_active = true;
+      claw_stall_detection = true;
+      claw_stall_timer_active = false;
     }
 
     if (controller_1.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_X)){
       claw_motor.move(10);
+      claw_move_started = pros::millis();
+      claw_motion_active = true;
+      claw_stall_detection = false;
     }
 
     if (controller_1.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_B)){
       claw_motor.move(-10);
+      claw_move_started = pros::millis();
+      claw_motion_active = true;
+      claw_stall_detection = false;
     }
 
     bool raise_four_bar = controller_1.get_digital(pros::E_CONTROLLER_DIGITAL_L2);
@@ -78,11 +97,41 @@ void runDriver() {
     }
 
     if (controller_1.get_digital(pros::E_CONTROLLER_DIGITAL_R1)) {
+      cascade_hold_active = false;
       lift.move_voltage(12000);
     } else if (controller_1.get_digital(pros::E_CONTROLLER_DIGITAL_R2)) {
+      cascade_hold_active = false;
       lift.move_voltage(-12000);
-    } else {
+    } else if (!cascade_hold_active) {
       lift.move_voltage(0);
+    }
+
+    if (claw_motion_active) {
+      std::uint32_t now = pros::millis();
+      std::uint32_t elapsed = now - claw_move_started;
+      bool stalled = false;
+      if (claw_stall_detection && elapsed >= claw_startup_ms) {
+        if (std::abs(claw_motor.get_actual_velocity()) <= claw_stall_velocity_rpm) {
+          if (!claw_stall_timer_active) {
+            claw_stall_started = now;
+            claw_stall_timer_active = true;
+          } else if (now - claw_stall_started >= claw_stall_ms) {
+            stalled = true;
+          }
+        } else {
+          claw_stall_timer_active = false;
+        }
+      }
+      if (stalled || elapsed >= claw_timeout_ms) {
+        claw_motor.brake();
+        claw_motion_active = false;
+        claw_stall_timer_active = false;
+        if (stalled && claw_stall_detection && !claw_open) {
+          lift.set_brake_mode_all(pros::MotorBrake::hold);
+          lift.move_absolute(lift.get_position() + 10, 100);
+          cascade_hold_active = true;
+        }
+      }
     }
 
     pros::delay(10);

@@ -10,7 +10,6 @@ extern pros::MotorGroup toggle;
 extern pros::Distance Auto_clamp;
 extern pros::Motor four_bar;
 extern pros::Motor claw_motor;
-extern pros::MotorGroup claw_spinny;
 
 // Your autonomous routines (src/rw-autons.cpp). Add each one to the selector in src/rw-user.cpp
 void exampleAuton();
